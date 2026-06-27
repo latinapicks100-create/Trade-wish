@@ -1,0 +1,2137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TradeWish — Lista de Deseos del Trader</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap');
+
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C97A;
+    --gold-dim: #8B6914;
+    --dark: #0D0D0D;
+    --dark-2: #141414;
+    --dark-3: #1C1C1C;
+    --dark-4: #242424;
+    --surface: #1A1A1A;
+    --border: rgba(201,168,76,0.18);
+    --text: #F0EDE6;
+    --text-muted: #7A7570;
+    --text-soft: #B8B0A4;
+    --green: #4CAF6E;
+    --red: #E05252;
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Space Grotesk', sans-serif;
+    background: var(--dark);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--dark-2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+
+  .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--gold);
+    letter-spacing: 0.5px;
+  }
+
+  .logo span { color: var(--text-soft); font-style: italic; font-size: 14px; margin-left: 6px; }
+
+  .header-actions { display: flex; gap: 10px; align-items: center; }
+
+  /* STATS BAR */
+  .stats-bar {
+    background: var(--dark-2);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+  }
+
+  .stat-item {
+    flex: 1;
+    min-width: 120px;
+    padding: 0 20px;
+    border-right: 1px solid var(--border);
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-item:first-child { padding-left: 0; }
+
+  .stat-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #A09A92;
+    margin-bottom: 4px;
+  }
+
+  .stat-value {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .stat-value.green { color: var(--green); }
+  .stat-value.white { color: #F0EDE6; }
+
+  .stat-sub {
+    font-size: 11px;
+    color: #A09A92;
+    margin-top: 2px;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    padding: 16px 24px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tab {
+    padding: 10px 20px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+
+  .tab:hover { color: var(--text-soft); }
+  .tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+  /* MAIN */
+  .main { padding: 24px; max-width: 1200px; margin: 0 auto; }
+
+  /* SECTION HEADER */
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    color: var(--text);
+  }
+
+  /* BTN */
+  .btn {
+    padding: 10px 18px;
+    border-radius: var(--radius-sm);
+    border: none;
+    cursor: pointer;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+
+  .btn-gold {
+    background: var(--gold);
+    color: var(--dark);
+  }
+  .btn-gold:hover { background: var(--gold-light); transform: translateY(-1px); }
+
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-soft);
+  }
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+  .btn-ghost {
+    background: var(--dark-4);
+    color: var(--text-soft);
+  }
+  .btn-ghost:hover { background: var(--dark-3); color: var(--text); }
+
+  .btn-sm { padding: 7px 14px; font-size: 12px; }
+  .btn-icon { padding: 8px; display: inline-flex; align-items: center; justify-content: center; }
+
+  /* FILTERS */
+  .filters {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .filter-chip {
+    padding: 6px 14px;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 12px;
+    cursor: pointer;
+    font-family: 'Space Grotesk', sans-serif;
+    transition: all 0.18s;
+  }
+  .filter-chip:hover, .filter-chip.active {
+    background: rgba(201,168,76,0.12);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .sort-select {
+    margin-left: auto;
+    background: var(--dark-3);
+    border: 1px solid var(--border);
+    color: var(--text-soft);
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  /* WISH GRID */
+  .wish-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 18px;
+  }
+
+  /* WISH CARD */
+  .wish-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+    position: relative;
+  }
+  .wish-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(201,168,76,0.4);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+  }
+
+  .wish-card.purchased {
+    opacity: 0.6;
+  }
+  .wish-card.purchased::after {
+    content: '✓ Comprado';
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: var(--green);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 100px;
+    letter-spacing: 0.5px;
+  }
+
+  .wish-img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    display: block;
+    background: var(--dark-3);
+  }
+
+  .wish-img-placeholder {
+    width: 100%;
+    height: 200px;
+    background: var(--dark-3);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+
+  .wish-img-placeholder svg { opacity: 0.4; }
+
+  .wish-body { padding: 14px; }
+
+  .wish-cat {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--gold-dim);
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .wish-name {
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--text);
+    margin-bottom: 4px;
+    line-height: 1.3;
+  }
+
+  .wish-note {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    line-height: 1.4;
+  }
+
+  .wish-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .wish-price {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .wish-priority {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .priority-high { background: var(--red); box-shadow: 0 0 6px var(--red); }
+  .priority-med { background: #F0A030; box-shadow: 0 0 6px #F0A030; }
+  .priority-low { background: var(--green); box-shadow: 0 0 6px var(--green); }
+
+  .wish-progress {
+    margin-top: 10px;
+    background: var(--dark-3);
+    border-radius: 100px;
+    height: 4px;
+    overflow: hidden;
+  }
+
+  .wish-progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold-dim), var(--gold));
+    border-radius: 100px;
+    transition: width 0.4s;
+  }
+
+  .wish-progress-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 4px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .wish-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ADD CARD */
+  .wish-card-add {
+    background: transparent;
+    border: 2px dashed rgba(201,168,76,0.2);
+    border-radius: var(--radius);
+    height: 300px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+    color: var(--text-muted);
+    font-size: 13px;
+    transition: all 0.2s;
+  }
+  .wish-card-add:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: rgba(201,168,76,0.04);
+  }
+  .wish-card-add svg { transition: transform 0.2s; }
+  .wish-card-add:hover svg { transform: scale(1.2); }
+
+  /* WITHDRAWALS */
+  .withdrawal-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .withdrawal-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: border-color 0.2s;
+  }
+  .withdrawal-item:hover { border-color: rgba(201,168,76,0.3); }
+
+  .wd-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .wd-info { flex: 1; }
+  .wd-name { font-size: 14px; font-weight: 600; color: var(--text); }
+  .wd-date { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .wd-tag {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 100px;
+    margin-top: 4px;
+    display: inline-block;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .wd-tag.allocated { background: rgba(201,168,76,0.12); color: var(--gold); }
+  .wd-tag.free { background: rgba(76,175,110,0.12); color: var(--green); }
+
+  .wd-amount {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--green);
+    text-align: right;
+  }
+
+  .wd-firm {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-align: right;
+    margin-top: 2px;
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--dark-2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 28px;
+    transform: translateY(20px);
+    transition: transform 0.25s;
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+
+  .modal-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+
+  .modal-subtitle {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+  }
+
+  .form-group { margin-bottom: 16px; }
+
+  .form-label {
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    background: var(--dark-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px;
+    padding: 10px 14px;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(201,168,76,0.1);
+  }
+
+  .form-textarea { resize: vertical; min-height: 70px; }
+
+  .form-select option { background: var(--dark-3); }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* IMAGE UPLOAD */
+  .img-upload-area {
+    border: 2px dashed var(--border);
+    border-radius: var(--radius-sm);
+    padding: 28px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .img-upload-area:hover {
+    border-color: var(--gold);
+    background: rgba(201,168,76,0.04);
+  }
+  .img-upload-area input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+  }
+  .img-upload-label {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 8px;
+  }
+
+  .img-preview-wrap {
+    position: relative;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .img-preview-wrap img {
+    width: 100%;
+    max-height: 200px;
+    object-fit: cover;
+    display: block;
+  }
+  .img-preview-remove {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(0,0,0,0.7);
+    border: none;
+    color: #fff;
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+  }
+  .img-preview-remove:hover { background: var(--red); }
+
+  /* PRIORITY SELECTOR */
+  .priority-selector { display: flex; gap: 8px; }
+  .priority-btn {
+    flex: 1;
+    padding: 8px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.18s;
+  }
+  .priority-btn[data-p="alta"].sel { background: rgba(224,82,82,0.12); border-color: var(--red); color: var(--red); }
+  .priority-btn[data-p="media"].sel { background: rgba(240,160,48,0.12); border-color: #F0A030; color: #F0A030; }
+  .priority-btn[data-p="baja"].sel { background: rgba(76,175,110,0.12); border-color: var(--green); color: var(--green); }
+
+  /* MODAL FOOTER */
+  .modal-footer {
+    display: flex;
+    gap: 10px;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+  .modal-footer .btn { flex: 1; justify-content: center; padding: 12px; }
+
+  /* PROGRESS SUMMARY */
+  .progress-card {
+    background: linear-gradient(135deg, var(--dark-3) 0%, rgba(201,168,76,0.07) 100%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .progress-ring-wrap { position: relative; width: 72px; height: 72px; flex-shrink: 0; }
+  .progress-ring-wrap svg { transform: rotate(-90deg); }
+  .progress-ring-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .progress-ring-pct { font-size: 16px; font-weight: 700; color: var(--gold); line-height: 1; }
+  .progress-ring-label { font-size: 8px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .progress-info { flex: 1; }
+  .progress-info h3 { font-family: 'DM Serif Display', serif; font-size: 17px; margin-bottom: 6px; color: var(--text); }
+  .progress-meta { font-size: 12px; color: var(--text-soft); }
+  .progress-meta strong { color: var(--gold); }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+  }
+  .empty-state svg { opacity: 0.3; margin-bottom: 16px; }
+  .empty-state h3 { font-family: 'DM Serif Display', serif; font-size: 20px; color: var(--text-soft); margin-bottom: 8px; }
+  .empty-state p { font-size: 13px; margin-bottom: 20px; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--dark-2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--gold);
+    border-radius: var(--radius-sm);
+    padding: 12px 18px;
+    font-size: 13px;
+    z-index: 999;
+    transform: translateX(120%);
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    max-width: 300px;
+  }
+  .toast.show { transform: translateX(0); }
+  .toast.green { border-left-color: var(--green); }
+
+  /* ====== MENTE MILLONARIA ====== */
+  .mm-hero {
+    background: linear-gradient(135deg, #0D0D0D 0%, #1a1200 50%, #0D0D0D 100%);
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 20px;
+    padding: 28px;
+    margin-bottom: 22px;
+    position: relative;
+    overflow: hidden;
+  }
+  .mm-hero::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(201,168,76,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .mm-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 14px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .mm-status-badge.active { background: rgba(76,175,110,0.15); color: var(--green); border: 1px solid rgba(76,175,110,0.3); }
+  .mm-status-badge.inactive { background: rgba(201,168,76,0.1); color: var(--gold); border: 1px solid var(--border); }
+  .mm-status-badge.won { background: rgba(201,168,76,0.2); color: var(--gold-light); border: 1px solid var(--gold); }
+  .mm-status-badge.failed { background: rgba(224,82,82,0.12); color: var(--red); border: 1px solid rgba(224,82,82,0.3); }
+  .mm-status-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: pulse-dot 1.5s infinite; }
+  @keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  .mm-prize-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .mm-prize-img-wrap {
+    width: 110px;
+    height: 110px;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 2px solid rgba(201,168,76,0.3);
+    background: var(--dark-3);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    cursor: pointer;
+  }
+  .mm-prize-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+  .mm-prize-img-placeholder { font-size: 36px; opacity: 0.5; }
+  .mm-prize-img-overlay {
+    position: absolute; inset: 0;
+    background: rgba(0,0,0,0.55);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; transition: opacity 0.2s;
+    font-size: 11px; color: #fff; text-align: center; font-weight: 600;
+  }
+  .mm-prize-img-wrap:hover .mm-prize-img-overlay { opacity: 1; }
+
+  .mm-prize-info { flex: 1; }
+  .mm-prize-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--gold-dim); margin-bottom: 4px; }
+  .mm-prize-name { font-family: 'DM Serif Display', serif; font-size: 22px; color: var(--text); line-height: 1.2; margin-bottom: 6px; }
+  .mm-prize-price { font-size: 26px; font-weight: 700; color: var(--gold); }
+  .mm-prize-empty { color: var(--text-muted); font-size: 14px; cursor: pointer; }
+  .mm-prize-empty:hover { color: var(--gold); }
+
+  /* STREAK & PROGRESS */
+  .mm-meta-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 18px;
+  }
+  .mm-meta-box {
+    flex: 1;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    text-align: center;
+  }
+  .mm-meta-box-val { font-size: 22px; font-weight: 700; color: var(--gold); line-height: 1; }
+  .mm-meta-box-val.green { color: var(--green); }
+  .mm-meta-box-lbl { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-top: 4px; }
+
+  .mm-global-bar {
+    margin-top: 16px;
+    background: var(--dark-4);
+    border-radius: 100px;
+    height: 8px;
+    overflow: hidden;
+    position: relative;
+  }
+  .mm-global-bar-fill {
+    height: 100%;
+    border-radius: 100px;
+    background: linear-gradient(90deg, var(--gold-dim), var(--gold-light));
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+    position: relative;
+  }
+  .mm-global-bar-fill::after {
+    content: '';
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    width: 20px;
+    background: rgba(255,255,255,0.3);
+    border-radius: 100px;
+    filter: blur(4px);
+  }
+  .mm-bar-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); margin-top: 5px; }
+
+  /* CALENDAR GRID */
+  .mm-weeks-wrap { margin-bottom: 20px; }
+  .mm-weeks-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 17px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .mm-week-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .mm-week-header {
+    padding: 12px 16px;
+    background: rgba(201,168,76,0.05);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-soft);
+  }
+  .mm-week-badge {
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 100px;
+    letter-spacing: 0.5px;
+  }
+  .mm-week-badge.complete { background: rgba(76,175,110,0.15); color: var(--green); }
+  .mm-week-badge.partial { background: rgba(201,168,76,0.12); color: var(--gold); }
+  .mm-week-badge.locked { background: var(--dark-4); color: var(--text-muted); }
+
+  .mm-days-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0;
+  }
+
+  .mm-day-cell {
+    padding: 10px 8px;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.15s;
+    position: relative;
+  }
+  .mm-day-cell:nth-child(5n) { border-right: none; }
+  .mm-day-cell:nth-last-child(-n+5) { border-bottom: none; }
+  .mm-day-cell:hover:not(.locked) { background: rgba(201,168,76,0.05); }
+  .mm-day-cell.locked { opacity: 0.35; cursor: not-allowed; }
+  .mm-day-cell.today { background: rgba(201,168,76,0.07); }
+
+  .mm-day-num { font-size: 10px; color: var(--text-muted); margin-bottom: 4px; font-weight: 600; }
+  .mm-day-name { font-size: 9px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 8px; opacity: 0.7; }
+  .mm-day-score {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .mm-day-score.full { color: var(--green); }
+  .mm-day-score.partial { color: #F0A030; }
+  .mm-day-score.zero { color: var(--text-muted); }
+  .mm-day-score.none { color: var(--dark-4); }
+
+  .mm-day-check {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+    margin: 0 auto;
+    transition: all 0.15s;
+  }
+  .mm-day-check.done { background: var(--green); border-color: var(--green); color: #fff; }
+  .mm-day-check.partial { background: #F0A030; border-color: #F0A030; color: #fff; }
+  .mm-day-check.fail { background: var(--red); border-color: var(--red); color: #fff; }
+
+  /* CRITERIA MODAL */
+  .criteria-list { display: flex; flex-direction: column; gap: 10px; }
+  .criteria-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    background: var(--dark-3);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: border-color 0.15s;
+    user-select: none;
+  }
+  .criteria-item:hover { border-color: rgba(201,168,76,0.3); }
+  .criteria-item.checked { border-color: rgba(76,175,110,0.35); background: rgba(76,175,110,0.05); }
+  .criteria-item.failed-item { border-color: rgba(224,82,82,0.3); background: rgba(224,82,82,0.04); }
+
+  .criteria-check {
+    width: 22px; height: 22px;
+    border-radius: 6px;
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-size: 13px;
+    transition: all 0.15s;
+  }
+  .criteria-item.checked .criteria-check { background: var(--green); border-color: var(--green); }
+  .criteria-item.failed-item .criteria-check { background: var(--red); border-color: var(--red); }
+
+  .criteria-text { flex: 1; font-size: 13px; color: var(--text-soft); }
+  .criteria-item.checked .criteria-text { color: var(--text); }
+  .criteria-emoji { font-size: 18px; }
+
+  .mm-day-modal-date {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    color: var(--gold);
+    margin-bottom: 4px;
+  }
+
+  .mm-unlock-banner {
+    background: linear-gradient(135deg, rgba(201,168,76,0.15), rgba(201,168,76,0.05));
+    border: 1px solid var(--gold);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    text-align: center;
+    margin-bottom: 20px;
+    animation: glow-pulse 2s infinite;
+  }
+  @keyframes glow-pulse {
+    0%,100% { box-shadow: 0 0 20px rgba(201,168,76,0.1); }
+    50% { box-shadow: 0 0 40px rgba(201,168,76,0.3); }
+  }
+  .mm-unlock-title { font-family: 'DM Serif Display', serif; font-size: 22px; color: var(--gold-light); margin-bottom: 6px; }
+  .mm-unlock-sub { font-size: 13px; color: var(--text-soft); }
+
+  .mm-failed-banner {
+    background: rgba(224,82,82,0.07);
+    border: 1px solid rgba(224,82,82,0.3);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .mm-failed-text { font-size: 13px; color: var(--text-soft); }
+  .mm-failed-text strong { color: var(--red); }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--dark-4); border-radius: 3px; }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .stats-bar { padding: 14px 16px; }
+    .stat-item { min-width: 100px; padding: 0 14px; }
+    .stat-value { font-size: 18px; }
+    .main { padding: 16px; }
+    .wish-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 420px) {
+    .wish-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="logo">TradeWish</div>
+  <div class="header-actions">
+    <button class="btn btn-gold btn-sm" onclick="openWishModal()">+ Añadir</button>
+  </div>
+</header>
+
+<!-- STATS BAR -->
+<div class="stats-bar" id="statsBar">
+  <div class="stat-item">
+    <div class="stat-label">Total Deseos</div>
+    <div class="stat-value white" id="statTotal">0</div>
+    <div class="stat-sub" id="statPending">— pendientes</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-label">Valor Total</div>
+    <div class="stat-value" id="statWishValue">$0</div>
+    <div class="stat-sub" id="statBoughtLabel">de lista</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-label">Retiros Trading</div>
+    <div class="stat-value green" id="statWithdrawals">$0</div>
+    <div class="stat-sub" id="statFree">$0 disponible</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-label">Progreso</div>
+    <div class="stat-value white" id="statProgress">0%</div>
+    <div class="stat-sub">del total cubierto</div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('wishes', this)">🎯 Mis Deseos</button>
+  <button class="tab" onclick="switchTab('withdrawals', this)">💰 Retiros Trading</button>
+  <button class="tab" onclick="switchTab('stats', this)">📊 Resumen</button>
+  <button class="tab" onclick="switchTab('premio', this)">🏆 Mente Millonaria</button>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TAB: WISHES -->
+  <div id="tab-wishes">
+    <div class="section-header">
+      <div class="section-title">Lista de Deseos</div>
+      <button class="btn btn-gold btn-sm" onclick="openWishModal()">+ Nuevo deseo</button>
+    </div>
+
+    <!-- FILTERS -->
+    <div class="filters">
+      <button class="filter-chip active" onclick="filterCategory('all', this)">Todos</button>
+      <button class="filter-chip" onclick="filterCategory('Ropa', this)">👕 Ropa</button>
+      <button class="filter-chip" onclick="filterCategory('Tecnología', this)">💻 Tecnología</button>
+      <button class="filter-chip" onclick="filterCategory('Trading', this)">📈 Trading</button>
+      <button class="filter-chip" onclick="filterCategory('Viajes', this)">✈️ Viajes</button>
+      <button class="filter-chip" onclick="filterCategory('Casa', this)">🏠 Casa</button>
+      <button class="filter-chip" onclick="filterCategory('Otro', this)">✨ Otro</button>
+      <select class="sort-select" onchange="sortWishes(this.value)">
+        <option value="date">Más recientes</option>
+        <option value="price-asc">Precio ↑</option>
+        <option value="price-desc">Precio ↓</option>
+        <option value="priority">Prioridad</option>
+      </select>
+    </div>
+
+    <!-- WISH GRID -->
+    <div class="wish-grid" id="wishGrid">
+      <!-- cards rendered by JS -->
+    </div>
+  </div>
+
+  <!-- TAB: WITHDRAWALS -->
+  <div id="tab-withdrawals" style="display:none">
+    <div class="section-header">
+      <div class="section-title">Retiros del Trading</div>
+      <button class="btn btn-gold btn-sm" onclick="openWithdrawalModal()">+ Registrar retiro</button>
+    </div>
+    <div class="withdrawal-list" id="withdrawalList"></div>
+  </div>
+
+  <!-- TAB: STATS -->
+  <div id="tab-stats" style="display:none">
+    <div id="statsContent"></div>
+  </div>
+
+  <!-- TAB: PREMIO — MENTE MILLONARIA -->
+  <div id="tab-premio" style="display:none">
+    <div id="premioContent"></div>
+  </div>
+
+</div>
+
+<!-- ======= MODAL: DÍA DE TRADING ======= -->
+<div class="modal-overlay" id="dayModal">
+  <div class="modal">
+    <div class="mm-day-modal-date" id="dayModalDate">Lunes 1</div>
+    <div class="modal-subtitle" id="dayModalSub">Evalúa tu disciplina de hoy</div>
+
+    <div class="criteria-list" id="criteriaChecklist"></div>
+
+    <div style="margin-top:16px;padding:12px 14px;background:var(--dark-3);border-radius:var(--radius-sm);border:1px solid var(--border)">
+      <label class="form-label">Nota del día (opcional)</label>
+      <textarea class="form-textarea" id="dayNote" placeholder="¿Cómo fue la sesión? ¿Qué aprendiste?" style="min-height:60px;margin-top:6px"></textarea>
+    </div>
+
+    <div style="margin-top:14px;display:flex;align-items:center;justify-content:space-between">
+      <div style="font-size:12px;color:var(--text-muted)">Puntuación: <span id="dayScoreLabel" style="color:var(--gold);font-weight:700">0/6</span></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-ghost btn-sm" onclick="closeDayModal()">Cancelar</button>
+        <button class="btn btn-gold btn-sm" onclick="saveDayEntry()">Guardar día</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======= MODAL: CONFIGURAR PREMIO ======= -->
+<div class="modal-overlay" id="prizeModal">
+  <div class="modal">
+    <div class="modal-title">🎁 Configurar Premio</div>
+    <div class="modal-subtitle">Define lo que te vas a ganar con tu disciplina</div>
+
+    <div class="form-group">
+      <label class="form-label">Foto del premio</label>
+      <div id="prizeImgUploadArea" class="img-upload-area">
+        <input type="file" accept="image/*" onchange="handlePrizeImg(event)">
+        <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="color:var(--text-muted)"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        <div class="img-upload-label">Foto del producto que quieres ganar</div>
+      </div>
+      <div id="prizeImgPreview" style="display:none" class="img-preview-wrap">
+        <img id="prizeImgEl" src="" alt="">
+        <button class="img-preview-remove" onclick="removePrizeImg()">×</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Nombre del premio</label>
+      <input type="text" class="form-input" id="prizeName" placeholder="ej. AirPods Pro, Chaqueta North Face...">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Precio (USD)</label>
+      <input type="number" class="form-input" id="prizePrice" placeholder="0.00">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Fecha de inicio del reto (2 semanas)</label>
+      <input type="date" class="form-input" id="prizeStartDate">
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closePrizeModal()">Cancelar</button>
+      <button class="btn btn-gold" onclick="savePrize()">Activar reto 🔥</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======= MODAL: NUEVO DESEO ======= -->
+<div class="modal-overlay" id="wishModal">
+  <div class="modal">
+    <div class="modal-title" id="wishModalTitle">✨ Nuevo Deseo</div>
+    <div class="modal-subtitle">Sube la foto y define tu objetivo</div>
+
+    <!-- IMAGE UPLOAD -->
+    <div class="form-group">
+      <label class="form-label">Foto del producto</label>
+      <div id="imgUploadArea" class="img-upload-area">
+        <input type="file" accept="image/*" onchange="handleImgUpload(event)" id="imgFileInput">
+        <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="color:var(--text-muted)">
+          <path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+        </svg>
+        <div class="img-upload-label">Arrastra o toca para subir imagen</div>
+      </div>
+      <div id="imgPreview" style="display:none" class="img-preview-wrap">
+        <img id="imgPreviewEl" src="" alt="">
+        <button class="img-preview-remove" onclick="removeImg()">×</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Nombre del producto</label>
+      <input type="text" class="form-input" id="wishName" placeholder="ej. Monitor ASUS 27''">
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Precio (USD)</label>
+        <input type="number" class="form-input" id="wishPrice" placeholder="0.00" step="0.01">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Categoría</label>
+        <select class="form-select" id="wishCategory">
+          <option value="Tecnología">💻 Tecnología</option>
+          <option value="Ropa">👕 Ropa</option>
+          <option value="Trading">📈 Trading</option>
+          <option value="Viajes">✈️ Viajes</option>
+          <option value="Casa">🏠 Casa</option>
+          <option value="Otro">✨ Otro</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Prioridad</label>
+      <div class="priority-selector">
+        <button class="priority-btn" data-p="alta" onclick="selectPriority('alta')">🔴 Alta</button>
+        <button class="priority-btn sel" data-p="media" onclick="selectPriority('media')">🟡 Media</button>
+        <button class="priority-btn" data-p="baja" onclick="selectPriority('baja')">🟢 Baja</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Notas / enlace</label>
+      <textarea class="form-textarea" id="wishNote" placeholder="Link a la tienda, modelo exacto, notas..."></textarea>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeWishModal()">Cancelar</button>
+      <button class="btn btn-gold" onclick="saveWish()">Guardar deseo</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======= MODAL: RETIRO ======= -->
+<div class="modal-overlay" id="withdrawalModal">
+  <div class="modal">
+    <div class="modal-title">💰 Registrar Retiro</div>
+    <div class="modal-subtitle">Retiro de fondos del trading</div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Monto (USD)</label>
+        <input type="number" class="form-input" id="wdAmount" placeholder="0.00">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Prop Firm</label>
+        <select class="form-select" id="wdFirm">
+          <option value="TopStep">TopStep</option>
+          <option value="Apex">Apex</option>
+          <option value="Tradeify">Tradeify</option>
+          <option value="Lucid">Lucid</option>
+          <option value="FTMO">FTMO</option>
+          <option value="The5%ers">The5%ers</option>
+          <option value="Wall Street Funded">Wall Street Funded</option>
+          <option value="Funding Pips">Funding Pips</option>
+          <option value="Personal">Capital Personal</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Fecha</label>
+      <input type="date" class="form-input" id="wdDate">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Descripción / Nota</label>
+      <input type="text" class="form-input" id="wdNote" placeholder="ej. Primer payout XFA TopStep">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Emoji / icono</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span style="cursor:pointer;font-size:22px" onclick="selectEmoji(this)">💸</span>
+        <span style="cursor:pointer;font-size:22px" onclick="selectEmoji(this)">🏆</span>
+        <span style="cursor:pointer;font-size:22px" onclick="selectEmoji(this)">📈</span>
+        <span style="cursor:pointer;font-size:22px" onclick="selectEmoji(this)">⚡</span>
+        <span style="cursor:pointer;font-size:22px" onclick="selectEmoji(this)">🎯</span>
+        <span style="cursor:pointer;font-size:22px" onclick="selectEmoji(this)">🥇</span>
+      </div>
+      <input type="hidden" id="wdEmoji" value="💸">
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeWithdrawalModal()">Cancelar</button>
+      <button class="btn btn-gold" onclick="saveWithdrawal()">Registrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ====== STATE ======
+let wishes = JSON.parse(localStorage.getItem('tw_wishes') || '[]');
+let withdrawals = JSON.parse(localStorage.getItem('tw_withdrawals') || '[]');
+let currentFilter = 'all';
+let currentSort = 'date';
+let editingWishId = null;
+let currentImgData = null;
+let currentPriority = 'media';
+let currentEmoji = '💸';
+
+const CAT_ICONS = {
+  'Tecnología': '💻', 'Ropa': '👕', 'Trading': '📈',
+  'Viajes': '✈️', 'Casa': '🏠', 'Otro': '✨'
+};
+
+const PRIORITY_ORDER = { 'alta': 0, 'media': 1, 'baja': 2 };
+
+// ====== INIT ======
+function init() {
+  // Demo data if empty
+  if (wishes.length === 0 && withdrawals.length === 0) {
+    wishes = [
+      { id: 1, name: 'Monitor ASUS ProArt 27" 4K', price: 649, category: 'Tecnología', priority: 'alta', note: 'Para el setup trading', img: null, purchased: false, date: new Date().toISOString() },
+      { id: 2, name: 'Chaqueta North Face Summit', price: 280, category: 'Ropa', priority: 'media', note: '', img: null, purchased: false, date: new Date().toISOString() },
+      { id: 3, name: 'Vuelo Cancún 2025', price: 480, category: 'Viajes', priority: 'baja', note: 'Con la familia', img: null, purchased: true, date: new Date().toISOString() },
+    ];
+    withdrawals = [
+      { id: 1, amount: 500, firm: 'TopStep', note: 'Primer payout XFA', emoji: '🏆', date: new Date().toISOString() },
+      { id: 2, amount: 320, firm: 'Apex', note: 'Retiro mensual', emoji: '💸', date: new Date().toISOString() },
+    ];
+    save();
+  }
+  renderAll();
+}
+
+function save() {
+  localStorage.setItem('tw_wishes', JSON.stringify(wishes));
+  localStorage.setItem('tw_withdrawals', JSON.stringify(withdrawals));
+}
+
+function renderAll() {
+  updateStats();
+  renderWishes();
+  renderWithdrawals();
+  renderStatsTab();
+}
+
+// ====== STATS ======
+function updateStats() {
+  const total = wishes.length;
+  const pending = wishes.filter(w => !w.purchased).length;
+  const wishValue = wishes.filter(w => !w.purchased).reduce((s, w) => s + Number(w.price || 0), 0);
+  const totalWithdrawals = withdrawals.reduce((s, w) => s + Number(w.amount || 0), 0);
+  const boughtValue = wishes.filter(w => w.purchased).reduce((s, w) => s + Number(w.price || 0), 0);
+  const progress = wishValue > 0 ? Math.min(100, Math.round((totalWithdrawals / (wishValue + boughtValue)) * 100)) : 0;
+  const free = totalWithdrawals - boughtValue;
+
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statPending').textContent = pending + ' pendientes';
+  document.getElementById('statWishValue').textContent = '$' + wishValue.toLocaleString('en-US', {minimumFractionDigits:0,maximumFractionDigits:0});
+  document.getElementById('statBoughtLabel').textContent = '$' + boughtValue.toLocaleString() + ' comprado';
+  document.getElementById('statWithdrawals').textContent = '$' + totalWithdrawals.toLocaleString('en-US', {minimumFractionDigits:0,maximumFractionDigits:0});
+  document.getElementById('statFree').textContent = '$' + Math.max(0, free).toLocaleString() + ' disponible';
+  document.getElementById('statProgress').textContent = progress + '%';
+}
+
+// ====== WISHES ======
+function renderWishes() {
+  let filtered = [...wishes];
+  if (currentFilter !== 'all') filtered = filtered.filter(w => w.category === currentFilter);
+
+  if (currentSort === 'price-asc') filtered.sort((a,b) => a.price - b.price);
+  else if (currentSort === 'price-desc') filtered.sort((a,b) => b.price - a.price);
+  else if (currentSort === 'priority') filtered.sort((a,b) => PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority]);
+  else filtered.sort((a,b) => new Date(b.date) - new Date(a.date));
+
+  const totalWithdrawals = withdrawals.reduce((s, w) => s + Number(w.amount || 0), 0);
+
+  const grid = document.getElementById('wishGrid');
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `
+      <div class="wish-card-add" onclick="openWishModal()">
+        <svg width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+        </svg>
+        <span>Añadir primer deseo</span>
+      </div>
+    `;
+    return;
+  }
+
+  let html = filtered.map(w => {
+    const pClass = w.priority === 'alta' ? 'priority-high' : w.priority === 'media' ? 'priority-med' : 'priority-low';
+    const progress = w.price > 0 ? Math.min(100, Math.round((totalWithdrawals / w.price) * 100)) : 0;
+    const imgEl = w.img
+      ? `<img class="wish-img" src="${w.img}" alt="${w.name}">`
+      : `<div class="wish-img-placeholder">
+          <svg width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <span>Sin foto</span>
+         </div>`;
+
+    return `
+    <div class="wish-card ${w.purchased ? 'purchased' : ''}" onclick="editWish(${w.id})">
+      ${imgEl}
+      <div class="wish-body">
+        <div class="wish-cat">${CAT_ICONS[w.category] || '✨'} ${w.category}</div>
+        <div class="wish-name">${w.name}</div>
+        ${w.note ? `<div class="wish-note">${w.note}</div>` : ''}
+        <div class="wish-footer">
+          <div class="wish-price">$${Number(w.price).toLocaleString()}</div>
+          <div class="wish-priority ${pClass}" title="Prioridad ${w.priority}"></div>
+        </div>
+        <div class="wish-progress">
+          <div class="wish-progress-bar" style="width:${progress}%"></div>
+        </div>
+        <div class="wish-progress-label">
+          <span>Cubierto con retiros</span>
+          <span>${progress}%</span>
+        </div>
+        <div class="wish-actions" onclick="event.stopPropagation()">
+          <button class="btn btn-ghost btn-sm" style="flex:1" onclick="togglePurchased(${w.id})">
+            ${w.purchased ? '↩ Pendiente' : '✓ Comprado'}
+          </button>
+          <button class="btn btn-ghost btn-sm btn-icon" onclick="deleteWish(${w.id})" title="Eliminar">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  html += `
+    <div class="wish-card-add" onclick="openWishModal()">
+      <svg width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+      </svg>
+      <span>Añadir deseo</span>
+    </div>`;
+
+  grid.innerHTML = html;
+}
+
+function filterCategory(cat, el) {
+  currentFilter = cat;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderWishes();
+}
+
+function sortWishes(val) {
+  currentSort = val;
+  renderWishes();
+}
+
+function togglePurchased(id) {
+  const w = wishes.find(x => x.id === id);
+  if (w) { w.purchased = !w.purchased; save(); renderAll(); }
+}
+
+function deleteWish(id) {
+  if (confirm('¿Eliminar este deseo?')) {
+    wishes = wishes.filter(x => x.id !== id);
+    save(); renderAll();
+    showToast('Deseo eliminado');
+  }
+}
+
+function editWish(id) {
+  const w = wishes.find(x => x.id === id);
+  if (!w) return;
+  editingWishId = id;
+  document.getElementById('wishModalTitle').textContent = '✏️ Editar Deseo';
+  document.getElementById('wishName').value = w.name;
+  document.getElementById('wishPrice').value = w.price;
+  document.getElementById('wishCategory').value = w.category;
+  document.getElementById('wishNote').value = w.note || '';
+  selectPriority(w.priority);
+  if (w.img) {
+    currentImgData = w.img;
+    document.getElementById('imgUploadArea').style.display = 'none';
+    document.getElementById('imgPreview').style.display = 'block';
+    document.getElementById('imgPreviewEl').src = w.img;
+  } else {
+    currentImgData = null;
+    document.getElementById('imgUploadArea').style.display = 'block';
+    document.getElementById('imgPreview').style.display = 'none';
+  }
+  openWishModal();
+}
+
+// ====== WITHDRAWALS ======
+function renderWithdrawals() {
+  const list = document.getElementById('withdrawalList');
+  if (withdrawals.length === 0) {
+    list.innerHTML = `<div class="empty-state">
+      <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="color:var(--text-muted);margin:0 auto 12px">
+        <path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+      </svg>
+      <h3>Sin retiros aún</h3>
+      <p>Registra tu primer payout del trading</p>
+      <button class="btn btn-gold" onclick="openWithdrawalModal()">+ Registrar retiro</button>
+    </div>`;
+    return;
+  }
+
+  list.innerHTML = withdrawals.slice().reverse().map(w => {
+    const date = new Date(w.date).toLocaleDateString('es-ES', { day:'2-digit', month:'short', year:'numeric' });
+    const bgMap = { 'TopStep':'rgba(59,130,246,0.12)', 'Apex':'rgba(139,92,246,0.12)', 'Tradeify':'rgba(239,68,68,0.12)', 'Lucid':'rgba(16,185,129,0.12)', 'FTMO':'rgba(245,158,11,0.12)', 'Personal':'rgba(201,168,76,0.12)' };
+    const bg = bgMap[w.firm] || 'rgba(201,168,76,0.1)';
+    return `
+    <div class="withdrawal-item">
+      <div class="wd-icon" style="background:${bg}; font-size:22px">${w.emoji || '💸'}</div>
+      <div class="wd-info">
+        <div class="wd-name">${w.note || 'Retiro'}</div>
+        <div class="wd-date">${date}</div>
+      </div>
+      <div>
+        <div class="wd-amount">+$${Number(w.amount).toLocaleString()}</div>
+        <div class="wd-firm">${w.firm}</div>
+      </div>
+      <button class="btn btn-ghost btn-sm btn-icon" onclick="deleteWithdrawal(${w.id})" title="Eliminar">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+      </button>
+    </div>`;
+  }).join('');
+}
+
+function deleteWithdrawal(id) {
+  if (confirm('¿Eliminar este retiro?')) {
+    withdrawals = withdrawals.filter(x => x.id !== id);
+    save(); renderAll();
+    showToast('Retiro eliminado');
+  }
+}
+
+// ====== STATS TAB ======
+function renderStatsTab() {
+  const totalWithdrawals = withdrawals.reduce((s, w) => s + Number(w.amount || 0), 0);
+  const pendingTotal = wishes.filter(w => !w.purchased).reduce((s, w) => s + Number(w.price || 0), 0);
+  const boughtTotal = wishes.filter(w => w.purchased).reduce((s, w) => s + Number(w.price || 0), 0);
+  const coverage = (pendingTotal + boughtTotal) > 0 ? Math.min(100, Math.round(totalWithdrawals / (pendingTotal + boughtTotal) * 100)) : 0;
+
+  // By category
+  const byCat = {};
+  wishes.filter(w => !w.purchased).forEach(w => {
+    byCat[w.category] = (byCat[w.category] || 0) + Number(w.price || 0);
+  });
+
+  // By firm
+  const byFirm = {};
+  withdrawals.forEach(w => {
+    byFirm[w.firm] = (byFirm[w.firm] || 0) + Number(w.amount || 0);
+  });
+
+  const catBars = Object.entries(byCat).sort((a,b) => b[1]-a[1]).map(([cat, val]) => {
+    const pct = pendingTotal > 0 ? Math.round(val / pendingTotal * 100) : 0;
+    return `<div style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px">
+        <span style="color:var(--text-soft)">${CAT_ICONS[cat]||'✨'} ${cat}</span>
+        <span style="color:var(--gold)">$${val.toLocaleString()} (${pct}%)</span>
+      </div>
+      <div style="background:var(--dark-3);border-radius:4px;height:6px">
+        <div style="width:${pct}%;height:100%;background:linear-gradient(90deg,var(--gold-dim),var(--gold));border-radius:4px"></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const firmBars = Object.entries(byFirm).sort((a,b) => b[1]-a[1]).map(([firm, val]) => {
+    const pct = totalWithdrawals > 0 ? Math.round(val / totalWithdrawals * 100) : 0;
+    return `<div style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px">
+        <span style="color:var(--text-soft)">${firm}</span>
+        <span style="color:var(--green)">$${val.toLocaleString()} (${pct}%)</span>
+      </div>
+      <div style="background:var(--dark-3);border-radius:4px;height:6px">
+        <div style="width:${pct}%;height:100%;background:linear-gradient(90deg,#2d8050,var(--green));border-radius:4px"></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const circumference = 2 * Math.PI * 32;
+  const dash = circumference - (coverage / 100) * circumference;
+
+  document.getElementById('statsContent').innerHTML = `
+    <div class="progress-card">
+      <div class="progress-ring-wrap">
+        <svg width="72" height="72" viewBox="0 0 72 72">
+          <circle cx="36" cy="36" r="32" fill="none" stroke="var(--dark-4)" stroke-width="6"/>
+          <circle cx="36" cy="36" r="32" fill="none" stroke="var(--gold)" stroke-width="6"
+            stroke-dasharray="${circumference}" stroke-dashoffset="${dash}" stroke-linecap="round"/>
+        </svg>
+        <div class="progress-ring-center">
+          <div class="progress-ring-pct">${coverage}%</div>
+          <div class="progress-ring-label">cub.</div>
+        </div>
+      </div>
+      <div class="progress-info">
+        <h3 style="color:var(--text)">Progreso Global</h3>
+        <div class="progress-meta" style="color:var(--text-soft)">
+          Retiros: <strong>$${totalWithdrawals.toLocaleString()}</strong> •
+          Pendiente: <strong>$${pendingTotal.toLocaleString()}</strong> •
+          Comprado: <strong>$${boughtTotal.toLocaleString()}</strong>
+        </div>
+        <div class="progress-meta" style="margin-top:6px;color:var(--text-soft)">
+          Disponible libre: <strong style="color:var(--green)">$${Math.max(0, totalWithdrawals - boughtTotal).toLocaleString()}</strong>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+      <div>
+        <div style="font-family:'DM Serif Display',serif;font-size:17px;margin-bottom:16px;color:var(--text)">Deseos por categoría</div>
+        ${catBars || '<div style="color:var(--text-muted);font-size:13px">Sin datos</div>'}
+      </div>
+      <div>
+        <div style="font-family:'DM Serif Display',serif;font-size:17px;margin-bottom:16px;color:var(--text)">Retiros por firma</div>
+        ${firmBars || '<div style="color:var(--text-muted);font-size:13px">Sin datos</div>'}
+      </div>
+    </div>
+  `;
+}
+
+// ====== MODAL: WISH ======
+function openWishModal() {
+  if (!editingWishId) {
+    document.getElementById('wishModalTitle').textContent = '✨ Nuevo Deseo';
+    document.getElementById('wishName').value = '';
+    document.getElementById('wishPrice').value = '';
+    document.getElementById('wishCategory').value = 'Tecnología';
+    document.getElementById('wishNote').value = '';
+    selectPriority('media');
+    currentImgData = null;
+    document.getElementById('imgUploadArea').style.display = 'block';
+    document.getElementById('imgPreview').style.display = 'none';
+  }
+  document.getElementById('wishModal').classList.add('open');
+}
+
+function closeWishModal() {
+  document.getElementById('wishModal').classList.remove('open');
+  editingWishId = null;
+}
+
+function saveWish() {
+  const name = document.getElementById('wishName').value.trim();
+  const price = parseFloat(document.getElementById('wishPrice').value) || 0;
+  if (!name) { showToast('Escribe el nombre del producto', true); return; }
+
+  if (editingWishId) {
+    const w = wishes.find(x => x.id === editingWishId);
+    if (w) {
+      w.name = name; w.price = price;
+      w.category = document.getElementById('wishCategory').value;
+      w.priority = currentPriority;
+      w.note = document.getElementById('wishNote').value.trim();
+      w.img = currentImgData;
+    }
+    showToast('Deseo actualizado ✓', false, true);
+  } else {
+    wishes.push({
+      id: Date.now(), name, price,
+      category: document.getElementById('wishCategory').value,
+      priority: currentPriority,
+      note: document.getElementById('wishNote').value.trim(),
+      img: currentImgData,
+      purchased: false,
+      date: new Date().toISOString()
+    });
+    showToast('¡Deseo añadido! ✓', false, true);
+  }
+
+  save(); renderAll(); closeWishModal();
+}
+
+// ====== MODAL: WITHDRAWAL ======
+function openWithdrawalModal() {
+  document.getElementById('wdAmount').value = '';
+  document.getElementById('wdNote').value = '';
+  document.getElementById('wdDate').value = new Date().toISOString().split('T')[0];
+  currentEmoji = '💸';
+  document.getElementById('wdEmoji').value = '💸';
+  document.getElementById('withdrawalModal').classList.add('open');
+}
+
+function closeWithdrawalModal() {
+  document.getElementById('withdrawalModal').classList.remove('open');
+}
+
+function saveWithdrawal() {
+  const amount = parseFloat(document.getElementById('wdAmount').value);
+  if (!amount || amount <= 0) { showToast('Ingresa un monto válido', true); return; }
+  withdrawals.push({
+    id: Date.now(),
+    amount,
+    firm: document.getElementById('wdFirm').value,
+    note: document.getElementById('wdNote').value.trim(),
+    emoji: document.getElementById('wdEmoji').value,
+    date: document.getElementById('wdDate').value || new Date().toISOString()
+  });
+  save(); renderAll(); closeWithdrawalModal();
+  showToast('¡Retiro registrado! 💰', false, true);
+}
+
+function selectEmoji(el) {
+  currentEmoji = el.textContent;
+  document.getElementById('wdEmoji').value = currentEmoji;
+  document.querySelectorAll('#withdrawalModal span[onclick]').forEach(s => s.style.opacity = '0.4');
+  el.style.opacity = '1';
+}
+
+// ====== IMAGE UPLOAD ======
+function handleImgUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    currentImgData = ev.target.result;
+    document.getElementById('imgUploadArea').style.display = 'none';
+    document.getElementById('imgPreview').style.display = 'block';
+    document.getElementById('imgPreviewEl').src = currentImgData;
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeImg() {
+  currentImgData = null;
+  document.getElementById('imgUploadArea').style.display = 'block';
+  document.getElementById('imgPreview').style.display = 'none';
+  document.getElementById('imgFileInput').value = '';
+}
+
+// ====== PRIORITY ======
+function selectPriority(p) {
+  currentPriority = p;
+  document.querySelectorAll('.priority-btn').forEach(b => b.classList.remove('sel'));
+  document.querySelector(`.priority-btn[data-p="${p}"]`)?.classList.add('sel');
+}
+
+// ====== TAB SWITCH ======
+function switchTab(tab, el) {
+  ['wishes', 'withdrawals', 'stats', 'premio'].forEach(t => {
+    document.getElementById('tab-' + t).style.display = t === tab ? 'block' : 'none';
+  });
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  if (tab === 'stats') renderStatsTab();
+  if (tab === 'premio') renderPremio();
+}
+
+// ====== MENTE MILLONARIA ======
+const CRITERIA = [
+  { id: 'plan',     emoji: '📋', text: 'Seguí mi plan de trading al 100%' },
+  { id: 'setup',    emoji: '🎯', text: 'Solo operé mis setups definidos (ICT/SMC)' },
+  { id: 'diario',   emoji: '📓', text: 'Llené mi diario de trading' },
+  { id: 'emocion',  emoji: '🧠', text: 'Sin vibraciones emocionales bajas (miedo, avaricia, frustración)' },
+  { id: 'maxops',   emoji: '🔢', text: 'Respeté el máximo de operaciones diarias (1-3 ops)' },
+  { id: 'stop',     emoji: '🛑', text: 'Cerré al llegar al stop loss / límite del día' },
+];
+
+let premio = JSON.parse(localStorage.getItem('tw_premio') || 'null');
+// premio = { name, price, img, startDate, days: { "YYYY-MM-DD": { checks: {id:bool}, note, score } } }
+
+let currentDayKey = null;
+let currentPrizeImgData = null;
+
+function getPremioStatus() {
+  if (!premio) return 'none';
+  const total = getTradingDays().length;
+  const done  = getTradingDays().filter(d => (premio.days[d]?.score || 0) >= 4).length;
+  const today = new Date().toISOString().split('T')[0];
+  const end   = getEndDate();
+  if (done >= 10) return 'won';              // 10 de 10 días (2 semanas sin fines de semana)
+  if (today > end) return 'failed';
+  return 'active';
+}
+
+function getEndDate() {
+  if (!premio) return '';
+  const start = new Date(premio.startDate);
+  // 2 semanas calendario
+  const end = new Date(start);
+  end.setDate(end.getDate() + 13);
+  return end.toISOString().split('T')[0];
+}
+
+function getTradingDays() {
+  if (!premio) return [];
+  const days = [];
+  const start = new Date(premio.startDate);
+  const end   = new Date(getEndDate());
+  const cur   = new Date(start);
+  while (cur <= end) {
+    const dow = cur.getDay();
+    if (dow !== 0 && dow !== 6) { // lunes a viernes
+      days.push(cur.toISOString().split('T')[0]);
+    }
+    cur.setDate(cur.getDate() + 1);
+  }
+  return days;
+}
+
+function countDonedays() {
+  if (!premio) return 0;
+  return getTradingDays().filter(d => (premio.days[d]?.score || 0) >= 4).length;
+}
+
+function countStreak() {
+  if (!premio) return 0;
+  const days = getTradingDays();
+  const today = new Date().toISOString().split('T')[0];
+  let streak = 0;
+  for (let i = days.length - 1; i >= 0; i--) {
+    if (days[i] > today) continue;
+    if ((premio.days[days[i]]?.score || 0) >= 4) streak++;
+    else break;
+  }
+  return streak;
+}
+
+function renderPremio() {
+  const status = getPremioStatus();
+  const days   = getTradingDays();
+  const done   = countDonedays();
+  const streak = countStreak();
+  const pct    = days.length > 0 ? Math.round((done / 10) * 100) : 0;
+  const today  = new Date().toISOString().split('T')[0];
+
+  let heroHTML = '';
+
+  // STATUS BADGE
+  const badges = {
+    none:   `<div class="mm-status-badge inactive">⏸ Sin reto activo</div>`,
+    active: `<div class="mm-status-badge active"><div class="mm-status-dot"></div> Reto en curso</div>`,
+    won:    `<div class="mm-status-badge won">🏆 ¡PREMIO DESBLOQUEADO!</div>`,
+    failed: `<div class="mm-status-badge failed">❌ Reto no completado</div>`,
+  };
+
+  // PRIZE DISPLAY
+  let prizeHTML = '';
+  if (!premio) {
+    prizeHTML = `
+      <div class="mm-prize-row">
+        <div class="mm-prize-img-wrap" onclick="openPrizeModal()">
+          <div class="mm-prize-img-placeholder">🎁</div>
+          <div class="mm-prize-img-overlay">Tocar para configurar</div>
+        </div>
+        <div class="mm-prize-info">
+          <div class="mm-prize-label">Tu Premio</div>
+          <div class="mm-prize-empty" onclick="openPrizeModal()">+ Define tu recompensa<br><span style="font-size:12px;color:var(--text-muted)">Activa el reto de 2 semanas</span></div>
+        </div>
+      </div>`;
+  } else {
+    const imgEl = premio.img
+      ? `<img src="${premio.img}" alt="${premio.name}">`
+      : `<div class="mm-prize-img-placeholder">🎁</div>`;
+    prizeHTML = `
+      <div class="mm-prize-row">
+        <div class="mm-prize-img-wrap" onclick="openPrizeModal()">
+          ${imgEl}
+          <div class="mm-prize-img-overlay">✏️ Editar</div>
+        </div>
+        <div class="mm-prize-info">
+          <div class="mm-prize-label">Tu Premio</div>
+          <div class="mm-prize-name">${premio.name}</div>
+          <div class="mm-prize-price">$${Number(premio.price||0).toLocaleString()}</div>
+        </div>
+      </div>`;
+  }
+
+  // META BOXES
+  const metaHTML = premio ? `
+    <div class="mm-meta-row">
+      <div class="mm-meta-box">
+        <div class="mm-meta-box-val green">${done}<span style="font-size:14px;color:var(--text-muted)">/10</span></div>
+        <div class="mm-meta-box-lbl">Días completados</div>
+      </div>
+      <div class="mm-meta-box">
+        <div class="mm-meta-box-val">${streak}🔥</div>
+        <div class="mm-meta-box-lbl">Racha actual</div>
+      </div>
+      <div class="mm-meta-box">
+        <div class="mm-meta-box-val">${Math.max(0, 10 - done)}</div>
+        <div class="mm-meta-box-lbl">Días restantes</div>
+      </div>
+    </div>
+    <div class="mm-global-bar">
+      <div class="mm-global-bar-fill" style="width:${pct}%"></div>
+    </div>
+    <div class="mm-bar-label">
+      <span>Progreso al premio</span>
+      <span>${pct}%</span>
+    </div>` : '';
+
+  heroHTML = `
+    <div class="mm-hero">
+      ${badges[status]}
+      ${prizeHTML}
+      ${metaHTML}
+      ${premio ? `<div style="margin-top:14px;display:flex;gap:8px">
+        <button class="btn btn-outline btn-sm" onclick="openPrizeModal()">✏️ Editar premio</button>
+        <button class="btn btn-ghost btn-sm" onclick="resetPremio()" style="color:var(--red)">↩ Reiniciar reto</button>
+      </div>` : `<button class="btn btn-gold" style="margin-top:16px;width:100%;padding:12px" onclick="openPrizeModal()">🔥 Activar reto Mente Millonaria</button>`}
+    </div>`;
+
+  // UNLOCK / FAILED BANNERS
+  let bannerHTML = '';
+  if (status === 'won') {
+    bannerHTML = `<div class="mm-unlock-banner">
+      <div style="font-size:48px;margin-bottom:8px">🏆</div>
+      <div class="mm-unlock-title">¡Premio Desbloqueado!</div>
+      <div class="mm-unlock-sub">Completaste el reto con disciplina de trader millonario.<br>Mereces tu recompensa: <strong style="color:var(--gold)">${premio?.name}</strong></div>
+    </div>`;
+  } else if (status === 'failed') {
+    bannerHTML = `<div class="mm-failed-banner">
+      <div style="font-size:28px">💪</div>
+      <div class="mm-failed-text"><strong>El reto terminó.</strong> No completaste los 10 días mínimos.<br>El premio se congela — reinicia el reto y vuélvelo a intentar.</div>
+    </div>`;
+  }
+
+  // CALENDAR
+  let calHTML = '';
+  if (premio) {
+    // Split into weeks
+    const week1 = days.slice(0, 5);
+    const week2 = days.slice(5, 10);
+
+    const renderWeek = (weekDays, wNum) => {
+      const wDone = weekDays.filter(d => (premio.days[d]?.score || 0) >= 4).length;
+      const wComplete = wDone === weekDays.length && weekDays.length > 0;
+      const wBadge = wComplete
+        ? `<span class="mm-week-badge complete">✓ Semana completa</span>`
+        : wDone > 0
+          ? `<span class="mm-week-badge partial">${wDone}/${weekDays.length} días</span>`
+          : `<span class="mm-week-badge locked">Pendiente</span>`;
+
+      const DAY_NAMES = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+      const cells = weekDays.map(d => {
+        const entry   = premio.days[d];
+        const score   = entry?.score || 0;
+        const isPast  = d < today;
+        const isToday = d === today;
+        const isFuture= d > today;
+        const dateObj = new Date(d + 'T12:00:00');
+        const dayNum  = dateObj.getDate();
+        const dayName = DAY_NAMES[dateObj.getDay()];
+
+        let checkEl = '', scoreClass = 'none', scoreVal = '—';
+        if (isFuture) {
+          checkEl = `<div class="mm-day-check"></div>`;
+        } else if (!entry) {
+          checkEl = `<div class="mm-day-check" style="border-color:var(--red)">?</div>`;
+          scoreVal = '0'; scoreClass = 'zero';
+        } else {
+          const pct2 = score / CRITERIA.length;
+          if (pct2 >= 0.8) { checkEl = `<div class="mm-day-check done">✓</div>`; scoreClass = 'full'; }
+          else if (pct2 >= 0.4) { checkEl = `<div class="mm-day-check partial">~</div>`; scoreClass = 'partial'; }
+          else { checkEl = `<div class="mm-day-check fail">✕</div>`; scoreClass = 'fail'; }
+          scoreVal = score + '/' + CRITERIA.length;
+        }
+
+        const lockedClass = isFuture ? 'locked' : (isToday ? 'today' : '');
+        const onclick = isFuture ? '' : `onclick="openDayModal('${d}')"`;
+
+        return `<div class="mm-day-cell ${lockedClass}" ${onclick}>
+          <div class="mm-day-num">${dayNum}</div>
+          <div class="mm-day-name">${dayName}</div>
+          <div class="mm-day-score ${scoreClass}">${scoreVal}</div>
+          ${checkEl}
+        </div>`;
+      }).join('');
+
+      return `<div class="mm-week-block">
+        <div class="mm-week-header">
+          <span>Semana ${wNum}</span>
+          ${wBadge}
+        </div>
+        <div class="mm-days-grid">${cells}</div>
+      </div>`;
+    };
+
+    calHTML = `
+      <div class="mm-weeks-wrap">
+        <div class="mm-weeks-title">
+          <span>Calendario del Reto</span>
+          <span style="font-size:12px;color:var(--text-muted)">Toca un día para evaluarlo</span>
+        </div>
+        ${renderWeek(week1, 1)}
+        ${renderWeek(week2, 2)}
+      </div>`;
+  }
+
+  // RULES REMINDER
+  const rulesHTML = `
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;">
+      <div style="font-family:'DM Serif Display',serif;font-size:16px;margin-bottom:12px;color:var(--gold-light)">📜 Las 6 Reglas del Premio</div>
+      ${CRITERIA.map(c => `
+        <div style="display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid rgba(201,168,76,0.08)">
+          <span style="font-size:16px">${c.emoji}</span>
+          <span style="font-size:13px;color:var(--text-soft)">${c.text}</span>
+        </div>`).join('')}
+      <div style="margin-top:10px;font-size:11px;color:var(--text-muted);line-height:1.5">
+        ✅ Necesitas <strong style="color:var(--gold)">mínimo 4/6 criterios</strong> en cada sesión para que cuente como día válido.<br>
+        🏆 Completa <strong style="color:var(--gold)">10 días válidos en 2 semanas</strong> para desbloquear tu premio.
+      </div>
+    </div>`;
+
+  document.getElementById('premioContent').innerHTML = heroHTML + bannerHTML + calHTML + rulesHTML;
+}
+
+// ====== PRIZE MODAL ======
+function openPrizeModal() {
+  if (premio) {
+    document.getElementById('prizeName').value = premio.name || '';
+    document.getElementById('prizePrice').value = premio.price || '';
+    document.getElementById('prizeStartDate').value = premio.startDate || new Date().toISOString().split('T')[0];
+    currentPrizeImgData = premio.img || null;
+    if (currentPrizeImgData) {
+      document.getElementById('prizeImgUploadArea').style.display = 'none';
+      document.getElementById('prizeImgPreview').style.display = 'block';
+      document.getElementById('prizeImgEl').src = currentPrizeImgData;
+    } else {
+      document.getElementById('prizeImgUploadArea').style.display = 'block';
+      document.getElementById('prizeImgPreview').style.display = 'none';
+    }
+  } else {
+    document.getElementById('prizeName').value = '';
+    document.getElementById('prizePrice').value = '';
+    document.getElementById('prizeStartDate').value = new Date().toISOString().split('T')[0];
+    currentPrizeImgData = null;
+    document.getElementById('prizeImgUploadArea').style.display = 'block';
+    document.getElementById('prizeImgPreview').style.display = 'none';
+  }
+  document.getElementById('prizeModal').classList.add('open');
+}
+
+function closePrizeModal() {
+  document.getElementById('prizeModal').classList.remove('open');
+}
+
+function savePrize() {
+  const name = document.getElementById('prizeName').value.trim();
+  const price = parseFloat(document.getElementById('prizePrice').value) || 0;
+  const startDate = document.getElementById('prizeStartDate').value;
+  if (!name) { showToast('Escribe el nombre del premio', true); return; }
+  if (!startDate) { showToast('Selecciona fecha de inicio', true); return; }
+  const existing = premio?.days || {};
+  premio = { name, price, img: currentPrizeImgData, startDate, days: existing };
+  localStorage.setItem('tw_premio', JSON.stringify(premio));
+  closePrizeModal();
+  renderPremio();
+  showToast('¡Reto activado! 🔥', false, true);
+}
+
+function resetPremio() {
+  if (!confirm('¿Reiniciar el reto? Se perderá el progreso del calendario.')) return;
+  premio = premio ? { ...premio, days: {} } : null;
+  localStorage.setItem('tw_premio', JSON.stringify(premio));
+  renderPremio();
+  showToast('Reto reiniciado');
+}
+
+function handlePrizeImg(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    currentPrizeImgData = ev.target.result;
+    document.getElementById('prizeImgUploadArea').style.display = 'none';
+    document.getElementById('prizeImgPreview').style.display = 'block';
+    document.getElementById('prizeImgEl').src = currentPrizeImgData;
+  };
+  reader.readAsDataURL(file);
+}
+
+function removePrizeImg() {
+  currentPrizeImgData = null;
+  document.getElementById('prizeImgUploadArea').style.display = 'block';
+  document.getElementById('prizeImgPreview').style.display = 'none';
+}
+
+// ====== DAY MODAL ======
+function openDayModal(dateKey) {
+  currentDayKey = dateKey;
+  const entry = premio?.days[dateKey];
+  const dateObj = new Date(dateKey + 'T12:00:00');
+  const DAY_NAMES = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+  const MON_NAMES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  document.getElementById('dayModalDate').textContent =
+    DAY_NAMES[dateObj.getDay()] + ' ' + dateObj.getDate() + ' ' + MON_NAMES[dateObj.getMonth()];
+  document.getElementById('dayModalSub').textContent = 'Evalúa tu disciplina de hoy';
+  document.getElementById('dayNote').value = entry?.note || '';
+
+  const list = document.getElementById('criteriaChecklist');
+  list.innerHTML = CRITERIA.map(c => {
+    const checked = entry?.checks?.[c.id] === true;
+    const failed  = entry?.checks?.[c.id] === false && entry?.checks?.[c.id] !== undefined;
+    return `<div class="criteria-item ${checked ? 'checked' : ''}" data-id="${c.id}" onclick="toggleCriteria(this)">
+      <span class="criteria-emoji">${c.emoji}</span>
+      <span class="criteria-text">${c.text}</span>
+      <div class="criteria-check">${checked ? '✓' : ''}</div>
+    </div>`;
+  }).join('');
+
+  updateDayScore();
+  document.getElementById('dayModal').classList.add('open');
+}
+
+function closeDayModal() {
+  document.getElementById('dayModal').classList.remove('open');
+  currentDayKey = null;
+}
+
+function toggleCriteria(el) {
+  el.classList.toggle('checked');
+  updateDayScore();
+}
+
+function updateDayScore() {
+  const checked = document.querySelectorAll('.criteria-item.checked').length;
+  document.getElementById('dayScoreLabel').textContent = checked + '/' + CRITERIA.length;
+  document.getElementById('dayScoreLabel').style.color = checked >= 4 ? 'var(--green)' : checked >= 2 ? '#F0A030' : 'var(--red)';
+}
+
+function saveDayEntry() {
+  if (!premio || !currentDayKey) return;
+  const checks = {};
+  document.querySelectorAll('.criteria-item').forEach(el => {
+    checks[el.dataset.id] = el.classList.contains('checked');
+  });
+  const score = Object.values(checks).filter(Boolean).length;
+  const note  = document.getElementById('dayNote').value.trim();
+  if (!premio.days) premio.days = {};
+  premio.days[currentDayKey] = { checks, score, note };
+  localStorage.setItem('tw_premio', JSON.stringify(premio));
+  closeDayModal();
+  renderPremio();
+  const msg = score >= 4 ? '✅ Día válido — un paso más al premio!' : '⚠️ Día registrado — mañana mejor.';
+  showToast(msg, false, score >= 4);
+}
+
+// ====== TOAST ======
+function showToast(msg, isError = false, isGreen = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.borderLeftColor = isGreen ? 'var(--green)' : isError ? 'var(--red)' : 'var(--gold)';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+// ====== CLOSE MODAL ON OVERLAY ======
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) {
+      overlay.classList.remove('open');
+      editingWishId = null;
+    }
+  });
+});
+
+// ====== DRAG & DROP ======
+document.querySelectorAll('.img-upload-area').forEach(area => {
+  area.addEventListener('dragover', e => { e.preventDefault(); area.style.borderColor = 'var(--gold)'; });
+  area.addEventListener('dragleave', () => { area.style.borderColor = ''; });
+  area.addEventListener('drop', e => {
+    e.preventDefault();
+    area.style.borderColor = '';
+    const file = e.dataTransfer.files[0];
+    if (file && file.type.startsWith('image/')) {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        currentImgData = ev.target.result;
+        area.style.display = 'none';
+        document.getElementById('imgPreview').style.display = 'block';
+        document.getElementById('imgPreviewEl').src = currentImgData;
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+});
+
+// INIT
+init();
+</script>
+</body>
+</html>
